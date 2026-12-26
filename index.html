@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>廃坑トロッコ・アドベンチャー</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#050403;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:#ffe9b8;user-select:none}
   canvas{display:block}
@@ -22,6 +22,22 @@
   #ov .btn{margin-top:14px;padding:10px 28px;border:2px solid #ffc94a;border-radius:8px;font-size:20px;cursor:pointer;animation:bl 1.2s infinite}
   @keyframes bl{50%{opacity:.45}}
   #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:13px;opacity:.6;pointer-events:none}
+  html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  #tb{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:10px}
+  #tb button{width:48px;height:48px;padding:0;border:1px solid rgba(255,201,74,.55);border-radius:50%;background:rgba(10,6,3,.55);color:#ffe9b8;font:bold 13px sans-serif;touch-action:manipulation}
+  #tb button.off{opacity:.45}
+  .t-only{display:none}
+  body.touch #tb{display:flex}
+  body.touch .t-only{display:block}
+  body.touch .k-only{display:none}
+  body.touch #hint{right:auto;left:14px;bottom:28px;text-align:left}
+  @media (max-width:700px),(max-height:500px){
+    #hud{top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;gap:12px;font-size:13px}
+    #hp{font-size:18px;letter-spacing:1px;white-space:nowrap}
+    #banner{font-size:26px}#banner small{font-size:11px;letter-spacing:.2em}
+    #ov{gap:4px;padding:0 16px}#ov h1{font-size:min(26px,6.2vw);white-space:nowrap}#hint{font-size:11px}#ov p{font-size:13px;line-height:1.55}
+    #ov .btn{font-size:16px;padding:9px 20px;margin-top:8px}
+  }
 </style>
 </head>
 <body>
@@ -38,7 +54,8 @@
 <div id="splash"></div>
 <div id="banner"></div>
 <div id="ov"></div>
-<div id="hint">←→ / A D：レーン移動　↑ / W / Space：ジャンプ　↓ / S：急降下（空中）　P：一時停止　M：ミュート　Q：画質（高/軽量）</div>
+<div id="hint"><span class="k-only">←→ / A D：レーン移動　↑ / W / Space：ジャンプ　↓ / S：急降下（空中）　P：一時停止　M：ミュート　Q：画質（高/軽量）</span><span class="t-only">左右スワイプ：移動<br>上スワイプ/タップ：ジャンプ</span></div>
+<div id="tb"><button type="button" data-k="KeyQ" aria-label="画質の切り替え">画質</button><button type="button" data-k="KeyM" aria-label="音のオンオフ">音</button><button type="button" data-k="KeyP" aria-label="一時停止">II</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -765,13 +782,14 @@ function titleScreen(){state='title';speed=6;showOverlay(`<h1>廃坑トロッコ
 <p>コウモリの群れはレーン移動かジャンプ台で回避 ／ ジャンプ台で大ジャンプ ／ 分岐は左＝安全（ハート回復）・右＝近道（+60m）</p>
 <p>滝、溶岩の断崖、吊り橋、水晶の洞窟…… 道中の<b>金塊</b>を集めよう（1個 +10点）</p>
 <p>ハートは3つ。新しいエリアに着くと1つ回復</p>
-<div class="btn">Enter / Space / クリックでスタート</div>`)}
+<p class="t-only">左右スワイプで移動 ／ 上スワイプかタップでジャンプ ／ 空中で下スワイプすると急降下</p>
+<div class="btn"><span class="k-only">Enter / Space / クリックでスタート</span><span class="t-only">タップでスタート</span></div>`)}
 function start(){initAudio();if(AC&&AC.state==='suspended')AC.resume();reset();state='play';hideOverlay()}
 function gameOver(){
   state='over';best=Math.max(best,score());sOver();
-  showOverlay(`<h1>ゲームオーバー</h1><p>スコア：<b>${score()}</b></p><p>走行 ${Math.floor(dist)}m ／ 金塊 ${gold}個 ／ 発見エリア ${found.size}/${Object.keys(THEME_LABEL).length}</p><p>ベスト：${best}</p><div class="btn">Enter / Space / クリックでリトライ</div>`);
+  showOverlay(`<h1>ゲームオーバー</h1><p>スコア：<b>${score()}</b></p><p>走行 ${Math.floor(dist)}m ／ 金塊 ${gold}個 ／ 発見エリア ${found.size}/${Object.keys(THEME_LABEL).length}</p><p>ベスト：${best}</p><div class="btn"><span class="k-only">Enter / Space / クリックでリトライ</span><span class="t-only">タップでリトライ</span></div>`);
 }
-function pause(){if(state==='play'){state='pause';showOverlay('<h1>一時停止</h1><p>P で再開</p>')}else if(state==='pause'){state='play';hideOverlay()}}
+function pause(){if(state==='play'){state='pause';showOverlay('<h1>一時停止</h1><p class="k-only">P で再開</p><p class="t-only">タップで再開</p>')}else if(state==='pause'){state='play';hideOverlay()}}
 function toggleQuality(){hq=!hq;headlamp.castShadow=hq;renderer.setPixelRatio(hq?Math.min(devicePixelRatio,2):1);renderer.setSize(innerWidth,innerHeight)}
 
 /* ================= input ================= */
@@ -792,6 +810,25 @@ addEventListener('keydown',e=>{
   else if(k==='ArrowDown'||k==='KeyS')duck();
 });
 $('ov').addEventListener('click',()=>{if(state==='title'||(state==='over'&&deadT>0.8))start();else if(state==='pause')pause()});
+/* ---------- touch: swipe to steer / jump / dive, tap to jump ---------- */
+function touchMode(){if(document.body.classList.contains('touch'))return;document.body.classList.add('touch');if(hq)toggleQuality();syncButtons()}
+function syncButtons(){$('tb').querySelector('[data-k=KeyQ]').classList.toggle('off',!hq);$('tb').querySelector('[data-k=KeyM]').classList.toggle('off',muted)}
+for(const b of $('tb').children)b.addEventListener('click',()=>{dispatchEvent(new KeyboardEvent('keydown',{code:b.dataset.k}));syncButtons();b.blur()});
+{
+  const SWIPE=26;let id=null,sx=0,sy=0,moved=false;
+  addEventListener('touchstart',e=>{touchMode();
+    if(state!=='play'||e.target.closest('#tb'))return;
+    e.preventDefault();const p=e.changedTouches[0];id=p.identifier;sx=p.clientX;sy=p.clientY;moved=false},{passive:false});
+  addEventListener('touchmove',e=>{
+    if(!e.target.closest('#tb')&&e.cancelable)e.preventDefault();
+    if(state!=='play')return;
+    for(const p of e.changedTouches){if(p.identifier!==id)continue;
+      const dx=p.clientX-sx,dy=p.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<(moved?SWIPE*2.2:SWIPE))continue;
+      if(Math.abs(dx)>Math.abs(dy))lane=Math.max(0,Math.min(2,lane+Math.sign(dx)));else if(dy<0)jump();else duck();
+      moved=true;sx=p.clientX;sy=p.clientY}},{passive:false});
+  addEventListener('touchend',e=>{for(const p of e.changedTouches)if(p.identifier===id){id=null;if(!moved&&state==='play')jump()}});
+  addEventListener('touchcancel',()=>{id=null});
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 
 /* ================= effects ================= */
@@ -903,7 +940,7 @@ function update(dt){
   if(rumble){rumble.gain.value=muted?0:0.05+speed/34*0.2;rumbleF.frequency.value=180+speed*12}
 
   shake=Math.max(0,shake-dt*1.5);
-  const cx=px*0.55;
+  const tall=camera.aspect<0.8,cx=px*(tall?0.75:0.55); // follow closer on portrait phones so side lanes stay in view
   if(!window.__freezeCam){
   // look only partly along the grade so climbs loom ahead and drops fall away; slopeLag gives the "stomach float" over crests
   const fl=slopeLag-slope;
@@ -911,7 +948,7 @@ function update(dt){
   camera.lookAt(cx*0.6,1.45+slope*10*0.72+fl*1.5,-10);
   camera.rotation.z+=(LANES[lane]-px)*0.02;
   }
-  const fov=68+Math.min(22,Math.max(-4,(speed-14)*0.7));
+  const fov=(tall?76:68)+Math.min(22,Math.max(-4,(speed-14)*0.7));
   if(Math.abs(camera.fov-fov)>0.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
   hud();
 }
@@ -924,7 +961,7 @@ function loop(now){
   renderer.render(scene,camera);
 }
 window.__game={dbg:{addBats,addRamp,addGap,startFork,addCrate,addRock,addFaller,setDist:v=>{dist=v}},step:(dt,n=1)=>{for(let i=0;i<n;i++)update(dt);renderer.render(scene,camera);return{TS,slope,speed,dist,lives,gold,py}},hAt,slopeAt,goto:(sq)=>{nextSeq=sq+N;TS=sq*L;updateHill();chunks.forEach((c,i)=>{c.z=-i*L;c.g.position.z=c.z;c.seq=sq+i;c.th=themeOf(c.seq);applyTheme(c)});for(const o of movers)scene.remove(o.obj);movers.length=0;invul=0},camera,cart,get state(){return state},get lives(){return lives},get dist(){return dist},start,setLane:l=>{lane=l},movers};
-reset();titleScreen();
+reset();titleScreen();if(matchMedia('(pointer:coarse)').matches)touchMode();
 requestAnimationFrame(loop);
 })();
 </script>
